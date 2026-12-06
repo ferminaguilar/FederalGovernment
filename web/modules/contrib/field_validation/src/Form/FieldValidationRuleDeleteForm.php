@@ -4,6 +4,8 @@ namespace Drupal\field_validation\Form;
 
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\field_validation\FieldValidationRuleSetInterface;
 
 /**
@@ -12,7 +14,7 @@ use Drupal\field_validation\FieldValidationRuleSetInterface;
 class FieldValidationRuleDeleteForm extends ConfirmFormBase {
 
   /**
-   * The fieldValidationRuleSet containing the fieldValidationRule to be deleted.
+   * The fieldValidationRuleSet containing the rule to be deleted.
    *
    * @var \Drupal\field_validation\FieldValidationRuleSetInterface|null
    */
@@ -28,35 +30,38 @@ class FieldValidationRuleDeleteForm extends ConfirmFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getQuestion() {
-    return $this->t('Are you sure you want to delete the @rule rule from the %ruleset fieldValidationRuleSet?', ['%ruleset' => $this->fieldValidationRuleSet->label(), '@rule' => $this->fieldValidationRule->label()]);
+  public function getQuestion(): TranslatableMarkup {
+    return $this->t('Are you sure you want to delete the @rule rule from the %ruleset field validation rule set?', [
+      '%ruleset' => $this->fieldValidationRuleSet->label(),
+      '@rule' => $this->fieldValidationRule->label(),
+    ]);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getConfirmText() {
+  public function getConfirmText(): TranslatableMarkup {
     return $this->t('Delete');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getCancelUrl() {
+  public function getCancelUrl(): Url {
     return $this->fieldValidationRuleSet->toUrl('edit-form');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'field_validation_rule_delete_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?FieldValidationRuleSetInterface $field_validation_rule_set = NULL, $field_validation_rule = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?FieldValidationRuleSetInterface $field_validation_rule_set = NULL, $field_validation_rule = NULL): array {
     $this->fieldValidationRuleSet = $field_validation_rule_set;
     $this->fieldValidationRule = $this->fieldValidationRuleSet->getFieldValidationRule($field_validation_rule);
 

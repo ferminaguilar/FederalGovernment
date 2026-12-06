@@ -2,3 +2,12 @@ services:
   plugin.manager.field_validation.field_validation_rule:
     class: Drupal\field_validation\FieldValidationRuleManager
     parent: default_plugin_manager
+
+  # Drupal versions before 11.1 do not register hook classes as services. The
+  # #[LegacyHook] functions in field_validation.module call them from there.
+  Drupal\field_validation\Hook\FieldValidationHooks:
+    class: Drupal\field_validation\Hook\FieldValidationHooks
+    autowire: true
+  Drupal\field_validation\Hook\FieldValidationTokenHooks:
+    class: Drupal\field_validation\Hook\FieldValidationTokenHooks
+    autowire: true
