@@ -164,6 +164,31 @@ class FieldValidationRuleSet extends ConfigEntityBase implements FieldValidation
   /**
    * {@inheritdoc}
    */
+  public function onDependencyRemoval(array $dependencies): bool {
+    $changed = parent::onDependencyRemoval($dependencies);
+
+    // A rule set depends on every module that provides one of its rule
+    // plugins. Without this, uninstalling such a module (for example
+    // field_validation_legacy) would delete the whole rule set, including
+    // the rules from other modules. Remove only the affected rules instead.
+    $modules = $dependencies['module'] ?? [];
+    if (!$modules) {
+      return $changed;
+    }
+    $rules = $this->getFieldValidationRules();
+    foreach ($rules->getInstanceIds() as $instance_id) {
+      $provider = $rules->get($instance_id)->getPluginDefinition()['provider'] ?? NULL;
+      if (in_array($provider, $modules, TRUE)) {
+        $rules->removeInstanceId($instance_id);
+        $changed = TRUE;
+      }
+    }
+    return $changed;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function getFieldValidationRule($field_validation_rule) {
     return $this->getFieldValidationRules()->get($field_validation_rule);
   }

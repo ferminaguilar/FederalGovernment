@@ -6,7 +6,7 @@ core_version_requirement: ^10.3 || ^11 || ^12
 dependencies:
   - field_validation:field_validation
 
-# Information added by Drupal.org packaging script on 2026-12-02
-version: '3.0.1'
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '3.0.2'
 project: 'field_validation'
-datestamp: 1796217254
+datestamp: 1796719696

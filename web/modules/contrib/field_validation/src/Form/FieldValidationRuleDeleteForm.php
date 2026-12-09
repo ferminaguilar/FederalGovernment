@@ -2,11 +2,13 @@
 
 namespace Drupal\field_validation\Form;
 
+use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\field_validation\FieldValidationRuleSetInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Form for deleting a fieldValidationRule.
@@ -63,7 +65,13 @@ class FieldValidationRuleDeleteForm extends ConfirmFormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?FieldValidationRuleSetInterface $field_validation_rule_set = NULL, $field_validation_rule = NULL): array {
     $this->fieldValidationRuleSet = $field_validation_rule_set;
-    $this->fieldValidationRule = $this->fieldValidationRuleSet->getFieldValidationRule($field_validation_rule);
+    try {
+      $this->fieldValidationRule = $this->fieldValidationRuleSet->getFieldValidationRule($field_validation_rule);
+    }
+    catch (PluginNotFoundException $e) {
+      // The rule was already deleted, e.g. from another tab.
+      throw new NotFoundHttpException("Invalid field_validation_rule id: '$field_validation_rule'.");
+    }
 
     return parent::buildForm($form, $form_state);
   }

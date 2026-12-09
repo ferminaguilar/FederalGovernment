@@ -6,7 +6,6 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
-use Drupal\Component\Plugin\Factory\DefaultFactory;
 use Drupal\Core\Utility\Token;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -422,14 +421,7 @@ abstract class FieldValidationRuleBase extends PluginBase implements FieldValida
       ]);
       return FALSE;
     }
-    $field_type = $field_definition->getType();
-    $plugin_definition = $this->fieldTypeManager->getDefinition($field_type, FALSE);
-    // Get main property, default value.
-    $main_property = "value";
-    if (!empty($plugin_definition['class'])) {
-      $plugin_class = DefaultFactory::getPluginClass($field_type, $plugin_definition);
-      $main_property = $plugin_class::mainPropertyName();
-    }
+    $main_property = $field_definition->getFieldStorageDefinition()->getMainPropertyName() ?? 'value';
 
     $field_value = $entity->{$field_name}->{$main_property} ?? NULL;
     switch ($operator) {
